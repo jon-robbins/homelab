@@ -22,8 +22,6 @@ from typing import Any
 
 import yaml
 
-from scripts.release.render import render
-
 from .contract import Context, Step
 from .layout import Layout
 from .steps import Dirs, Network, Phase, Secrets, WriteRelease
@@ -54,18 +52,6 @@ class Release:
             edge,
             site,
         )
-
-    @classmethod
-    def render(
-        cls,
-        layout: Layout,
-        platform: Path,
-        site_dir: Path,
-        plugins: Mapping[str, Path],
-    ) -> Release:
-        rendered = render(platform, site_dir, plugins)
-        site = yaml.safe_load((Path(site_dir) / "site.yaml").read_text(encoding="utf-8"))
-        return cls.from_models(layout, rendered.app, rendered.edge, site)
 
     @property
     def services(self) -> dict[str, dict[str, Any]]:

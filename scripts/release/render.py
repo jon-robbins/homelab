@@ -166,7 +166,11 @@ def _add_logging_defaults(model: dict[str, Any]) -> None:
 
 def render(platform: Path, site_dir: Path, plugins: Mapping[str, Path]) -> Rendered:
     platform = Path(platform).resolve()
-    site = load_site(site_dir, platform, plugins)
+    return render_site(platform, load_site(site_dir, platform, plugins))
+
+
+def render_site(platform: Path, site: Site) -> Rendered:
+    """Render a validated site against the resolved platform path."""
     missing = [key for key in site.config["bind_roots"] if key not in site.env]
     if missing:
         raise ValidationError("site.env", f"missing bind root keys {missing}")
@@ -198,7 +202,7 @@ def render(platform: Path, site_dir: Path, plugins: Mapping[str, Path]) -> Rende
     return Rendered(models["app"], models["edge"])
 
 
-def _plugin(value: str) -> tuple[str, Path]:
+def parse_plugin_arg(value: str) -> tuple[str, Path]:
     name, _, folder = value.partition("=")
     if not name or not folder:
         raise argparse.ArgumentTypeError("--plugin must be NAME=DIR")
@@ -210,7 +214,9 @@ def main(argv: list[str] | None = None) -> int:
         prog="python3 -m scripts.release.render", description="Render and validate a site."
     )
     parser.add_argument("site", type=Path)
-    parser.add_argument("--plugin", type=_plugin, action="append", default=[], help="NAME=DIR, once per plugin")
+    parser.add_argument(
+        "--plugin", type=parse_plugin_arg, action="append", default=[], help="NAME=DIR, once per plugin"
+    )
     args = parser.parse_args(argv)
     try:
         result = render(Path.cwd(), args.site, dict(args.plugin))

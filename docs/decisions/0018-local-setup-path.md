@@ -1,7 +1,8 @@
 # 0018: Guided local setup for new homelabs
 
 - **Status:** Accepted (2026-10-31)
-- **Code:** `scripts/`, `host/install.sh`, `modules/`, `config/ci/budgets.json`, `tests/boundary/test_setup_boundary.py`
+- **Code:** `scripts/` (including `scripts/release/render.py`),
+  `host/install.sh`, `modules/`, `config/ci/budgets.json`, `tests/boundary/test_setup_boundary.py`
 - **Amends:** [0002](0002-public-platform-private-site.md) (the private site repo is the owner's pipeline; strangers use a generated local site directory)
 - **Scopes:** [0004](0004-signed-full-state-releases.md) and the signed-release rule in `AGENTS.md` apply to owner-pipeline hosts
 - **Related:** [0005](0005-slim-controller.md), [0010](0010-secrets.md), [0011](0011-complexity-budgets.md), [0012](0012-backups.md), [0015](0015-exposure-policy.md), [0017](0017-personal-services-are-plugins.md), [architecture](../architecture/overview.md)
@@ -46,7 +47,8 @@ not the public product's setup path.
    app wiring, with its own dependencies and tests. The dependency runs one way: `setup/` may call the platform's
    published interfaces (the renderer, planner and policy), and nothing in `scripts/`, `host/` or `modules/` may import
    from or depend on `setup/`. CI enforces this. Deleting `setup/` must leave the owner's pipeline fully working. Code
-   that both paths need moves into the platform, stays small and stays free of setup logic.
+   that both paths need moves into the platform, stays small and stays free of setup logic. For example,
+   `setup/cli.py` calls the platform renderer with the validated site.
 10. `setup/` has its own budget of **2,000 formatted lines**, recorded in [0011](0011-complexity-budgets.md) and
     `config/ci/budgets.json` when the directory is created. The controller, renderer and `host/` budgets don't change.
 
