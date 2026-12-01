@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from scripts.release.modules import load_site
+from scripts.release.render import parse_plugin_arg, render_site
 
 from .engine.checkpoints import Checkpoints
 from .engine.contract import Context, Status
@@ -26,9 +27,10 @@ DEFAULT_ROOT = "/srv/homelab"
 
 def open_site(args: argparse.Namespace, layout: Layout) -> tuple[Release, Path]:
     """Validate and render the site (read-only), and find where its secrets live."""
-    plugins = dict(args.plugin)
-    env = load_site(args.site, args.platform, plugins).env
-    return Release.render(layout, args.platform, args.site, plugins), Path(env["HOMELAB_SECRET_DIR"])
+    platform = args.platform.resolve()
+    site = load_site(args.site, platform, dict(args.plugin))
+    rendered = render_site(platform, site)
+    return Release.from_models(layout, rendered.app, rendered.edge, site.config), Path(site.env["HOMELAB_SECRET_DIR"])
 
 
 def _context(args: argparse.Namespace, layout: Layout, secrets: Path) -> Context:
@@ -108,13 +110,6 @@ def _status(args: argparse.Namespace, layout: Layout) -> int:
 COMMANDS = {"prepare": _prepare, "apply": _apply, "status": _status}
 
 
-def _plugin(value: str) -> tuple[str, Path]:
-    name, _, folder = value.partition("=")
-    if not (name and folder):
-        raise argparse.ArgumentTypeError("--plugin must be NAME=DIR")
-    return name, Path(folder)
-
-
 def _interrupt(signum, frame):
     raise KeyboardInterrupt
 
@@ -129,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=Path.cwd(),
         help="the homelab checkout or release",
     )
-    parser.add_argument("--plugin", type=_plugin, action="append", default=[], help="NAME=DIR")
+    parser.add_argument("--plugin", type=parse_plugin_arg, action="append", default=[], help="NAME=DIR")
     parser.add_argument("command", choices=sorted(COMMANDS), help="prepare: check and prepare this host")
     args = parser.parse_args(argv)
     if args.command in ("apply", "status") and args.site is None:

@@ -1,7 +1,13 @@
-import pytest
+from argparse import Namespace
+from copy import deepcopy
 
+import pytest
+import yaml
+
+from scripts.release import modules, render as renderer
 from setup import cli
 from setup.engine import layout as layout_module
+from setup.engine.checkpoints import NAME as CHECKPOINTS_NAME
 from setup.engine.local import Release
 
 
@@ -88,12 +94,59 @@ def test_owner_compose_projects_that_setup_did_not_create_are_refused(wired, wor
     assert not world["root"].exists() and ops.calls == []
 
 
-def test_apply_then_status_reports_a_healthy_stack(wired, ops, capsys):
+def test_open_site_loads_once_and_preserves_release(tmp_path, world, monkeypatch):
+    site_dir = tmp_path / "site"
+    site_dir.mkdir()
+    config = {
+        "contract": 1,
+        "site_id": "test",
+        "bind_roots": [],
+        "plugins": {},
+        "services": {"demo": {}},
+        "managed": ["demo"],
+    }
+    (site_dir / "site.yaml").write_text(yaml.safe_dump(config))
+    (site_dir / "site.env").write_text(f"HOMELAB_SECRET_DIR={world['secrets']}\n")
+    service = {
+        "image": "traefik/whoami@sha256:" + "a" * 64,
+        "healthcheck": {"test": ["CMD", "true"]},
+        "labels": {"homelab.state": "stateless"},
+    }
+    module_dir = tmp_path / "modules" / "app"
+    module_dir.mkdir(parents=True)
+    (module_dir / "demo.compose.yml").write_text(yaml.safe_dump({"services": {"demo": service}}))
+    monkeypatch.setattr(
+        renderer, "_compose", lambda files, *_: {"services": {"demo": deepcopy(service)}} if files else {}
+    )
+    layout = layout_module.Layout(world["root"])
+    rendered = renderer.render(tmp_path, site_dir, {})
+    expected = Release.from_models(layout, rendered.app, rendered.edge, config)
+    load_yaml = modules.load_yaml
+    site_reads = []
+
+    def track_site_reads(path):
+        if path == site_dir / "site.yaml":
+            site_reads.append(path)
+        return load_yaml(path)
+
+    monkeypatch.setattr(modules, "load_yaml", track_site_reads)
+    args = Namespace(platform=tmp_path, site=site_dir, plugin=[])
+    release, secrets = cli.open_site(args, layout)
+
+    assert site_reads == [site_dir / "site.yaml"]
+    assert release == expected
+    assert secrets == world["secrets"]
+
+
+def test_apply_then_status_reports_a_healthy_stack(wired, ops, world, capsys):
     assert cli.main([*wired, "apply"]) == 0
+    checkpoints = layout_module.Layout(world["root"]).setup_dir / CHECKPOINTS_NAME
+    before = checkpoints.read_bytes()
     capsys.readouterr()
     assert cli.main([*wired, "status"]) == 0
     out = capsys.readouterr().out
     assert "phase.traefik" in out and "needed" not in out and "blocked" not in out
+    assert checkpoints.read_bytes() == before
 
 
 def test_a_killed_apply_says_how_to_resume_and_resumes(wired, ops, world, capsys):

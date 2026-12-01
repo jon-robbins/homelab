@@ -19,7 +19,7 @@ import sys
 from typing import Any, Mapping
 
 from .contracts import ValidationError
-from .render import _plugin
+from .render import parse_plugin_arg
 
 KEPT = ("ports", "volumes", "secrets", "gpus", "devices", "group_add", "cap_add", "runtime", "deploy.resources")  # losing one of these is an error
 
@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m scripts.release.compare", description=__doc__.split("\n\n")[0])
     for name in ("old_platform", "old_site", "new_platform", "new_site"):
         parser.add_argument(name, type=Path)
-    parser.add_argument("--plugin", type=_plugin, action="append", default=[], help="NAME=DIR, once per plugin")
+    parser.add_argument("--plugin", type=parse_plugin_arg, action="append", default=[], help="NAME=DIR, once per plugin")
     args = parser.parse_args(argv)
     plugins = dict(args.plugin)
     try:
