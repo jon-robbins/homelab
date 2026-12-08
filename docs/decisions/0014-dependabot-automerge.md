@@ -4,7 +4,7 @@
   the edge-tier exclusion superseded by [0016](0016-edge-updater.md) (2026-10-25); the edge members amended by
   [0020](0020-traefik-edge.md) (2026-11-02): the edge images are now traefik and cloudflared, and Traefik minors
   wait for the owner
-- **Code:** `.github/workflows/dependabot-automerge.yml`, `.github/dependabot.yml`
+- **Code:** `renovate.json`, `.github/workflows/dependabot-automerge.yml`, `.github/dependabot.yml`
 - **Related:** [0009](0009-image-trust.md), [operations](../operations.md)
 
 ## Decision
@@ -33,7 +33,15 @@ CVE-2026-30975 and CVE-2026-30976. The ignore is the range `>= 4.4.0.0.0, < 4.4.
 series; no real 4.x build falls in it. An earlier floor of `< 4.0.17` (PR #134) never matched, because it was
 compared against the derived `4.4...` number. Real newer builds still flow. Check the next weekly Dependabot run.
 
-Pause: `gh workflow disable dependabot-automerge.yml`, or `sudo touch /srv/homelab/state/observe-only` on the host.
+Exception (2026-12-08): Compose image updates moved from Dependabot to Renovate (`renovate.json`). Dependabot
+treats LinuxServer's `-lsNNN` build suffix as a fixed tag variant, so it skipped `lscr.io/linuxserver/*` releases
+whenever the build number incremented. Renovate's regex versioning handles `-lsNNN`, Plex, qBittorrent and Jellyfin
+tags while preserving the same 3-day cooldown, digest pinning ([0009](0009-image-trust.md)), Postgres major ignore,
+Soularr review gate, Traefik minor gate ([0020](0020-traefik-edge.md)) and patch/minor automerge policy. Dependabot
+continues to manage `github-actions` and `pip` in `.github/dependabot.yml`.
+
+Pause: set `"automerge": false` in `renovate.json` (or pause the Renovate app), `gh workflow disable dependabot-automerge.yml`,
+or `sudo touch /srv/homelab/state/observe-only` on the host.
 
 ## Consequences
 

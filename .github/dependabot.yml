@@ -7,21 +7,6 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
-  - package-ecosystem: docker-compose
-    directories: ["/modules/app", "/modules/edge"]
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 3
-    ignore:
-      - dependency-name: "library/postgres"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "linuxserver/sonarr"
-        versions: [">= 4.4.0.0.0, < 4.4.0.1"]
-    groups:
-      stateless:
-        patterns:
-          - "ghcr.io/flaresolverr/flaresolverr"
   - package-ecosystem: pip
     directory: /config/release
     schedule:
