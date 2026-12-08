@@ -1,0 +1,82 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["docker-compose"],
+  "docker-compose": {
+    "managerFilePatterns": ["/^modules/(app|edge)/.+\\.compose\\.yml$/"]
+  },
+  "schedule": ["before 6am on Sunday"],
+  "timezone": "UTC",
+  "minimumReleaseAge": "3 days",
+  "pinDigests": true,
+  "dependencyDashboard": true,
+  "prConcurrentLimit": 10,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "LinuxServer standard -lsNNN tags (excludes legacy v4-*, develop, nightly, arch prefixes)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "lscr.io/linuxserver/radarr",
+        "lscr.io/linuxserver/sonarr",
+        "lscr.io/linuxserver/prowlarr",
+        "lscr.io/linuxserver/lidarr",
+        "lscr.io/linuxserver/sabnzbd",
+        "lscr.io/linuxserver/bazarr"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "LinuxServer Plex tags (<ver>-<commit>-lsNNN)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/plex"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-[0-9a-f]+-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "LinuxServer qBittorrent tags (<ver>_v<libtorrent>-lsNNN)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/qbittorrent"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)_v\\d+\\.\\d+\\.\\d+-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "LinuxServer Jellyfin tags (<ver>ubu<yyMM>-lsNNN)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/jellyfin"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?ubu\\d+-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "Keep Authentik server and worker pinned together",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/goauthentik/server"],
+      "groupName": "authentik"
+    },
+    {
+      "description": "Ignore Postgres major bumps (0014: needs dump and restore)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Automerge app and edge patch, minor and digest bumps once CI is green (0014, 0016)",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Soularr always waits for owner review (0014)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/mrusse08/soularr"],
+      "automerge": false
+    },
+    {
+      "description": "Traefik minor bumps wait for owner review; patches automerge (0020)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/traefik"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    }
+  ]
+}
