@@ -45,6 +45,7 @@ Non-secret values only. Modules may interpolate only keys defined here.
 | `HOMELAB_SECRET_DIR` | where the Infisical agent writes secret files |
 | `BASE_DOMAIN` | the domain Traefik serves |
 | `TAILSCALE_IP` | the host's Tailscale address; Traefik binds 443 there |
+| `LAN_IP` | optional host LAN address for site overrides that also bind a LAN-only port |
 | `QBT_PEER_PORT` | qBittorrent's peer port |
 
 `.env.example` lists every key the catalog uses, with synthetic values.

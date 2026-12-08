@@ -28,7 +28,7 @@ MEDIA_ROLE_KEYS = ("MOVIES_DIR", "TV_DIR", "DOWNLOADS_DIR", "MUSIC_DIR")
 BIND_IP_KEYS = ("MEDIA_BIND_IP", "PEER_BIND_IP")
 SITE_ENV_KEYS = frozenset(
     {*ROOT_KEYS, *MEDIA_ROLE_KEYS, *BIND_IP_KEYS}
-    | {"PUID", "PGID", "TZ", "HOMELAB_SECRET_DIR", "BASE_DOMAIN", "TAILSCALE_IP"}
+    | {"PUID", "PGID", "TZ", "HOMELAB_SECRET_DIR", "BASE_DOMAIN", "TAILSCALE_IP", "LAN_IP"}
 )
 _NAME = re.compile(r"[a-z][a-z0-9-]{0,62}")
 _EXPOSED = re.compile(r"[a-z][a-z0-9-]{0,62}:[0-9]{1,5}/(tcp|udp)")
