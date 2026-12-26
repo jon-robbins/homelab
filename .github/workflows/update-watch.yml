@@ -4,7 +4,6 @@ name: Update watch
 on:
   schedule:
     - cron: '23 7 * * 1'
-  workflow_dispatch: {}
 
 permissions:
   contents: read
