@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/michaelhthomas/seerr",
-  "commit": "2e523125e8e7262af44309c70db20fe2d7ca28a3",
-  "archive_url": "https://codeload.github.com/michaelhthomas/seerr/tar.gz/2e523125e8e7262af44309c70db20fe2d7ca28a3",
-  "archive_sha256": "6f93a055fa4c31a94861f034580a0bfb3891cff62f78a56c501727564fefa156",
-  "dockerfile_sha256": "3332031f183b1274af10c2a53d518fdfe05008ce86f6b1d4def42047256a3e6a",
-  "original_node_image": "node:22.23.2-alpine3.23@sha256:46825fbbd4e996a78b7a2cdc08d75e38a5a505bdab95dcda55605359bf124bc6",
-  "node_image": "node:22.23.4-alpine3.23@sha256:9fee3a1d85a49993660c8ffc774ceafadc0b52eda69b4c981f6b6a1cfabcfe98",
+  "commit": "e92f6dee4e5c6b5ce77c5b6f6fcd4fda6ea99b42",
+  "archive_url": "https://codeload.github.com/michaelhthomas/seerr/tar.gz/e92f6dee4e5c6b5ce77c5b6f6fcd4fda6ea99b42",
+  "archive_sha256": "e6ce4b3fe2eac95f6a6c824da8446057890e8860207577373c2c5a41dbf42836",
+  "dockerfile_sha256": "78e039a88a07e809729ff73c2aed13530a0c39e9dd6a9ad49d823a39a3a7d385",
+  "original_node_image": "dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944",
+  "node_image": "node:22.23.4-alpine3.24@sha256:0e1754758c2df4cfa3e68d59e2e1b7374bb7fd9ea6328eaaacf15cc934af8202",
   "platform": "linux/amd64"
 }

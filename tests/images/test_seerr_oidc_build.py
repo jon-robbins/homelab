@@ -27,13 +27,13 @@ def fixture(name=None):
 
 
 class BuildTests(unittest.TestCase):
-    def test_changes_only_both_node_bases(self):
+    def test_replaces_both_node_bases_and_creates_the_final_workdir(self):
         data, lock = fixture()
         with tempfile.TemporaryDirectory() as directory:
             context = build.prepare(data, Path(directory), lock)
             self.assertEqual(context, Path(directory) / "context")
             self.assertEqual((context / "Dockerfile").read_text(),
-                             "FROM node:new@sha256:pinned AS base\nRUN pnpm build\nFROM node:new@sha256:pinned\n")
+                             "FROM node:new@sha256:pinned AS base\nRUN pnpm build\nFROM node:new@sha256:pinned\nWORKDIR /app\n")
 
     def test_changed_archive_refused(self):
         data, lock = fixture()
