@@ -4,7 +4,8 @@
   the edge-tier exclusion superseded by [0016](0016-edge-updater.md) (2026-10-25); the edge members amended by
   [0020](0020-traefik-edge.md) (2026-11-02): the edge images are now traefik and cloudflared, and Traefik minors
   wait for the owner
-- **Code:** `renovate.json`, `.github/workflows/dependabot-automerge.yml`, `.github/dependabot.yml`
+- **Code:** `renovate.json`, `.github/workflows/dependabot-automerge.yml`, `.github/dependabot.yml`,
+  `.github/workflows/update-watch.yml`, `scripts/ci/update-watch.sh`
 - **Related:** [0009](0009-image-trust.md), [operations](../operations.md)
 
 ## Decision
@@ -39,6 +40,17 @@ whenever the build number incremented. Renovate's regex versioning handles `-lsN
 tags while preserving the same 3-day cooldown, digest pinning ([0009](0009-image-trust.md)), Postgres major ignore,
 Soularr review gate, Traefik minor gate ([0020](0020-traefik-edge.md)) and patch/minor automerge policy. Dependabot
 continues to manage `github-actions` and `pip` in `.github/dependabot.yml`.
+
+Amendment (2026-12-26): Renovate opened nothing in the 18 days after the move, and nobody was told. Three rules and
+a watchdog follow from that:
+
+- GHCR and `lscr.io` publish no release timestamp, so Renovate's default would hold their updates forever. They are
+  raised without the cooldown (`minimumReleaseAgeBehaviour: timestamp-optional`). The cost is that a bad release
+  from those registries has no 3-day buffer; the digest pin, CI and the controller's health gate still apply.
+- Traefik, cloudflared and Authentik are checked daily, because they face the internet. The rest stay weekly.
+- SABnzbd 5.2.0 is skipped (DNS rebinding flaw, fixed in 5.2.1).
+- `update-watch.yml` fails weekly when Renovate has no dashboard issue, or when an internet-facing pin trails a
+  release that is more than 10 days old.
 
 Pause: set `"automerge": false` in `renovate.json` (or pause the Renovate app), `gh workflow disable dependabot-automerge.yml`,
 or `sudo touch /srv/homelab/state/observe-only` on the host.

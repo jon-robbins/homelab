@@ -19,6 +19,9 @@ within about 80 minutes). Majors, Traefik minors and Soularr's image wait for yo
 ([0014](decisions/0014-dependabot-automerge.md), [0016](decisions/0016-edge-updater.md)). Dependabot continues to
 open PRs for GitHub Actions and Python release dependencies.
 
+A failed **Update watch** run means updates have stopped or an internet-facing image is behind. Check that the Renovate
+app is in Interactive mode for this repository, not Silent, and read its job log at <https://developer.mend.io>.
+
 Pause everything:
 
 ```bash
