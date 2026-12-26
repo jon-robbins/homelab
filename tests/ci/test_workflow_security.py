@@ -131,12 +131,14 @@ class WorkflowSecurityTests(unittest.TestCase):
 
     def assert_no_legacy_authority(
         self, workflow: dict[str, Any], *, allow_package_write: bool = False,
-        allow_attestation: bool = False, allow_automerge: bool = False
+        allow_attestation: bool = False, allow_automerge: bool = False,
+        allow_schedule: bool = False
     ) -> None:
         triggers = workflow.get("on")
         self.assertIsInstance(triggers, dict)
         self.assertTrue(triggers)
-        self.assertTrue(set(triggers).issubset(ALLOWED_TRIGGERS), triggers)
+        allowed = ALLOWED_TRIGGERS | {"schedule"} if allow_schedule else ALLOWED_TRIGGERS
+        self.assertTrue(set(triggers).issubset(allowed), triggers)
 
         self.assert_read_only_permissions(workflow.get("permissions"))
 
@@ -595,6 +597,8 @@ class WorkflowSecurityTests(unittest.TestCase):
                         allow_package_write=path.name == "reusable-publish.yml",
                         allow_attestation=path.name == "post-merge-build.yml",
                         allow_automerge=path.name == "dependabot-automerge.yml",
+                        # The update watchdog only reads, and must run when nobody pushes (0014).
+                        allow_schedule=path.name == "update-watch.yml",
                     )
 
     def test_post_merge_reusable_workflows_are_pinned(self) -> None:
