@@ -1,0 +1,24 @@
+name: Update watch
+
+# Alerts when image updates stop arriving (0014): a failed scheduled run emails the owner.
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that image updates still arrive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci/update-watch.sh

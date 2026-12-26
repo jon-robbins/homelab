@@ -9,7 +9,7 @@
   "timezone": "UTC",
   "minimumReleaseAge": "3 days",
   "pinDigests": true,
-  "dependencyDashboard": true,
+  "dependencyDashboard": { "enabled": true },
   "prConcurrentLimit": 10,
   "automergeType": "pr",
   "automergeStrategy": "squash",
@@ -77,6 +77,24 @@
       "matchPackageNames": ["docker.io/library/traefik"],
       "matchUpdateTypes": ["minor"],
       "automerge": false
+    },
+    {
+      "description": "GHCR and lscr.io publish no release timestamp, so the 3-day cooldown would hold these updates forever; raise them without it (0014)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/**", "lscr.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Internet-facing edge and login images are checked daily, not weekly (0014)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/library/traefik", "cloudflare/cloudflared", "ghcr.io/goauthentik/server"],
+      "schedule": ["* 0-5 * * *"]
+    },
+    {
+      "description": "Skip SABnzbd 5.2.0: DNS rebinding flaw, fixed in 5.2.1 (0014)",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["lscr.io/linuxserver/sabnzbd"],
+      "allowedVersions": "!/^5\\.2\\.0-/"
     }
   ]
 }
