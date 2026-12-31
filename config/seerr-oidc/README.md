@@ -8,9 +8,10 @@ the service module remains on its existing image until migration is prepared.
 
 `source.json` locks the upstream commit/archive, original Dockerfile checksum,
 and the replacement Node image. `build.py` verifies those inputs, uses Python's
-safe tar extraction, and changes only the two Node `FROM` references. Upstream's
-frozen dependency lockfile and recipe otherwise remain unchanged. The supported
-target is `linux/amd64`.
+safe tar extraction, replaces the two Node `FROM` references (upstream's hardened
+base needs a registry login) and adds `WORKDIR /app` to the final stage, because the
+official Node image has no `/app`. Upstream's frozen dependency lockfile and recipe
+otherwise remain unchanged. The supported target is `linux/amd64`.
 
 ```sh
 python3 config/seerr-oidc/build.py /tmp/seerr-oidc-build-new

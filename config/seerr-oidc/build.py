@@ -11,7 +11,7 @@ import urllib.request
 
 
 def prepare(archive: bytes, destination: Path, lock: dict) -> Path:
-    """Verify upstream inputs and change only the two Node FROM references."""
+    """Verify upstream inputs, then replace the two Node bases and create /app in the final stage."""
     if hashlib.sha256(archive).hexdigest() != lock["archive_sha256"]:
         raise ValueError("source archive checksum mismatch")
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as source:
@@ -25,7 +25,10 @@ def prepare(archive: bytes, destination: Path, lock: dict) -> Path:
     text = original.decode()
     if sum(line.startswith(old) for line in text.splitlines()) != 2:
         raise ValueError("expected exactly two upstream Node base references")
-    dockerfile.write_text(text.replace(old, "FROM " + lock["node_image"]))
+    # Upstream's hardened base needs a registry login, so both stages use the official Node image. That image has no
+    # /app, which the final stage changes the owner of before its own WORKDIR.
+    stages, final = text.replace(old, "FROM " + lock["node_image"]).rsplit("FROM " + lock["node_image"], 1)
+    dockerfile.write_text(stages + "FROM " + lock["node_image"] + "\nWORKDIR /app" + final)
     prepared = destination / "context"
     context.rename(prepared)
     return prepared
@@ -34,7 +37,7 @@ def prepare(archive: bytes, destination: Path, lock: dict) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="new, empty build directory")
-    parser.add_argument("--tag", default="homelab-seerr-oidc:2e523125-node22.23.4")
+    parser.add_argument("--tag", default="homelab-seerr-oidc:e92f6dee-node22.23.4")
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=False)
