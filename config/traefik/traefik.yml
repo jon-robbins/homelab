@@ -40,6 +40,12 @@ entryPoints:
     http:
       <<: *http
       tls: {}
+  public-tls:
+    address: ":8445"
+    forwardedHeaders: {trustedIPs: []}
+    http:
+      <<: *http
+      tls: {}
   ping:
     address: "127.0.0.1:8082"       # container loopback only: the healthcheck, never published
     forwardedHeaders: {trustedIPs: []}
